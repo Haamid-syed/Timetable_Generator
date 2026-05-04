@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartGrid — Timetable Generator</title>
+  <meta name="description" content="Generate valid timetables using a live backtracking algorithm with step-by-step visualization." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">Smart<strong>Grid</strong></span>
+    </div>
+    <nav class="header-nav">
+      <button id="btnDarkToggle" class="icon-btn" title="Toggle theme">☀</button>
+      <button id="btnExportImg" class="icon-btn">⬇ IMG</button>
+      <button id="btnExportPDF" class="icon-btn">⬇ PDF</button>
+    </nav>
+  </header>
+
+  <main class="app-layout">
+
+    <!-- LEFT: Inputs -->
+    <aside class="panel panel-left">
+      <h2 class="panel-title">Configure</h2>
+
+      <section class="config-section">
+        <div class="section-header">
+          <span class="section-label">Subjects</span>
+          <button id="btnAddSubject" class="add-btn">+ Add</button>
+        </div>
+        <div id="subjectList" class="item-list"></div>
+      </section>
+
+      <section class="config-section">
+        <div class="section-header">
+          <span class="section-label">Time Slots</span>
+          <button id="btnAddSlot" class="add-btn">+ Add</button>
+        </div>
+        <div id="slotList" class="item-list"></div>
+      </section>
+
+      <section class="config-section">
+        <span class="section-label">Days</span>
+        <div id="dayList" class="day-chips"></div>
+      </section>
+
+      <section class="config-section">
+        <span class="section-label">Constraints</span>
+        <div class="constraint-grid">
+          <label class="constraint-item">
+            <span>Max lectures/day</span>
+            <input type="number" id="maxPerDay" min="1" max="10" value="3" class="num-input" />
+          </label>
+          <label class="constraint-item toggle-row">
+            <span>Fixed slots</span>
+            <input type="checkbox" id="fixedSlotsEnabled" class="toggle-cb" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="config-section">
+        <span class="section-label">Viz Speed</span>
+        <div class="speed-row">
+          <span>Fast</span>
+          <input type="range" id="speedRange" min="0" max="3" value="1" class="speed-slider" />
+          <span>Slow</span>
+        </div>
+        <div class="speed-display" id="speedDisplay">Delay: 200ms</div>
+      </section>
+
+      <div class="action-row">
+        <button id="btnGenerate" class="btn-primary">▶ Generate</button>
+        <button id="btnRandom" class="btn-secondary">⚡ Random</button>
+        <button id="btnStop" class="btn-stop" style="display:none">■ Stop</button>
+      </div>
+      <div class="save-row">
+        <button id="btnSave" class="btn-ghost sm">💾 Save</button>
+        <button id="btnLoad" class="btn-ghost sm">📂 Load</button>
+        <button id="btnReset" class="btn-ghost sm">↺ Reset</button>
+      </div>
+    </aside>
+
+    <!-- CENTER: Grid -->
+    <section class="panel panel-center">
+      <div class="grid-header">
+        <h2 class="panel-title">Timetable</h2>
+        <div class="status-badge" id="statusBadge">Idle</div>
+      </div>
+      <div id="timetableGrid" class="timetable-wrap">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">◈</div>
+          <p>Configure subjects &amp; slots,<br/>then hit <strong>Generate</strong></p>
+        </div>
+      </div>
+      <div class="stats-row" id="statsRow" style="display:none">
+        <div class="stat-card"><span class="stat-val" id="statSteps">0</span><span class="stat-lbl">Steps</span></div>
+        <div class="stat-card"><span class="stat-val" id="statBT">0</span><span class="stat-lbl">Backtracks</span></div>
+        <div class="stat-card"><span class="stat-val" id="statTime">0ms</span><span class="stat-lbl">Time</span></div>
+        <div class="stat-card"><span class="stat-val" id="statAssigned">0</span><span class="stat-lbl">Assigned</span></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Log -->
+    <aside class="panel panel-right">
+      <div class="log-header">
+        <h2 class="panel-title">Algorithm Log</h2>
+        <button id="btnClearLog" class="icon-btn sm">✕</button>
+      </div>
+      <div id="algoLog" class="algo-log" role="log" aria-live="polite">
+        <div class="log-entry info">[ SmartGrid v1.0 — ready ]</div>
+      </div>
+    </aside>
+
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <canvas id="exportCanvas" style="display:none"></canvas>
+
+  <script src="app.js"></script>
+</body>
+</html>
