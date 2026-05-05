@@ -263,25 +263,30 @@ function getRequiredAssignments() {
 
 // 2. Check Constraints
 function isValid(dIdx, sIdx, subjectId) {
-  // Constraint 1: Is slot already taken? (Should be handled by logic, but safe to check)
+  // Constraint 1: Is slot already taken?
   if (state.grid[dIdx][sIdx] !== null) return false;
   
-  // Constraint 2: Subject already assigned on this day?
-  // Prevent same subject twice in one day (unless they have so many lectures it's required, 
-  // but let's stick to strict 1-per-day-per-subject if possible.
-  // We'll relax it to just not consecutive, or max 1 per day.
-  let lecturesToday = 0;
+  const subject = state.subjects.find(s => s.id === subjectId);
+  const maxSubjectPerDay = Math.ceil(subject.lectures / state.activeDays.length);
+  
+  // Constraint 2 & 3: Subject repetition and Max lectures per day
+  let subjectLecturesToday = 0;
+  let totalLecturesToday = 0;
+  
   for (let i = 0; i < state.timeSlots.length; i++) {
     if (state.grid[dIdx][i] === subjectId) {
-      return false; // Strict: Max 1 lecture per subject per day
+      subjectLecturesToday++;
     }
     if (state.grid[dIdx][i] !== null) {
-      lecturesToday++;
+      totalLecturesToday++;
     }
   }
   
-  // Constraint 3: Max lectures per day
-  if (lecturesToday >= state.constraints.maxPerDay) {
+  if (subjectLecturesToday >= maxSubjectPerDay) {
+    return false;
+  }
+  
+  if (totalLecturesToday >= state.constraints.maxPerDay) {
     return false;
   }
   
